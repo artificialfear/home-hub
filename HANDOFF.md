@@ -26,7 +26,7 @@ Push to main; GitHub Pages serves https://artificialfear.github.io/home-hub/ (ad
 - It needs its OWN deployment: Deploy → New deployment → Web app, Execute as Me, Only myself. Leave the app's existing deployment alone; its
   link is the one in index.html. To update the bridge later, edit the TARS deployment → New version. Its link is not kept in this public repo.
 - It calls functions in Code.gs (listed at the top of the file). If Code.gs is reworked, run `node tests/bridge_test.js` and check those still exist.
-- **Live: version 9 on both deployments (2026-12-16).** TARS's is named "TARS (private link, separate from the app)". When Code.gs or TarsBridge.gs
+- **Live: version 10 on both deployments (2026-12-17).** Both now show the name "TARS (private link, separate from the app)", so go by access settings and ID. When Code.gs or TarsBridge.gs
   changes, both deployments need the new version.
 - Due dates come from `nextDueIdx_` in Code.gs, so items due on a day of the month (the sheet's Day of Month column) match what the app shows.
-  When updating the APP, pick its deployment (the untitled one: Execute as User accessing, Anyone with Google account), not the TARS one.
+  When updating the APP, pick its deployment (Execute as User accessing, Anyone with Google account), not the TARS one.
