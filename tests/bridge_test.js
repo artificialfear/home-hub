@@ -7,6 +7,7 @@ const ymd = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0
 class Sheet {
   constructor(rows) { this.rows = rows; }
   getLastRow() { return this.rows.length; }
+  getMaxRows() { return this.max || 1000; } insertRowsAfter(n, k) { this.max = n + k; }
   appendRow(r) { this.rows.push([...r]); }
   deleteRow(n) { this.rows.splice(n - 1, 1); }
   setFrozenRows() {} setColumnWidth() {}
@@ -66,6 +67,8 @@ reset(); tabs.Pets.rows[0].push('Day of Month'); tabs.Pets.rows[1].push(1); r = 
 check(r.ok && /Next due January 1, 2027\./.test(r.text), 'due on the 1st: ' + r.text);
 r = post({ action: 'done', item: 'nail trim', when: '2026-12-01', again: true }); check(/Next due December 22\./.test(r.text), 'the others count days');
 reset(); r = post({ action: 'shop', add: 'dog food; milk; Milk' }); check(r.text === 'Added dog food and milk. 2 things on the list.' && tabs.Shopping.rows.length === 3, 'shopping: ' + r.text);
+check(tabs.Shopping.rows[1].join('|').startsWith('dog food|false|') && tabs.Shopping.rows[2][0] === 'milk' && tabs.Shopping.rows[2][3] === 'Mat', 'both rows written in full');
+tabs.Shopping.max = 3; check(post({ action: 'shop', add: 'tea; jam' }).ok && tabs.Shopping.max === 5 && tabs.Shopping.rows.length === 5, 'room is made at the bottom of the sheet'); post({ action: 'shop', got: 'tea; jam' }); tabs.Shopping.rows.length = 3;
 check(/already on the list/.test(post({ action: 'shop', add: 'milk' }).text) && post({ action: 'house', what: 'shopping' }).text === 'Shopping list (2): dog food, milk.', 'no doubles');
 check(post({ action: 'shop', add: '=IMPORTXML("x")' }).ok && tabs.Shopping.rows[3][0][0] !== '=', 'no formulas in the sheet'); post({ action: 'shop', got: 'importxml x' });
 check(/Checked off milk\. /.test(post({ action: 'shop', got: 'milk' }).text) && /isn't on the list/.test(post({ action: 'shop', got: 'eggs' }).error) && /Checked off dog food/.test(post({ action: 'shop', got: 'the dog food'.replace('the ', '') }).text), 'checked off');

@@ -152,13 +152,18 @@ function tarsSplit_(s) { return str_(s).split(/\s*;\s*/).map(x => x.replace(/^[=
 // b: { add: 'dog food; milk' } | { got: 'milk' } | { clear: true }
 function tarsShop_(b) {
   return withLock_(() => {
-    const who = userName_(settings_()), list = xs => (xs.length < 2 ? xs.join('') : xs.slice(0, -1).join(', ') + ' and ' + xs[xs.length - 1]);
+    const list = xs => (xs.length < 2 ? xs.join('') : xs.slice(0, -1).join(', ') + ' and ' + xs[xs.length - 1]);
     const key = s => s.toLowerCase().replace(/[^a-z0-9 ]/g, '').replace(/s\b/g, '').trim();
     if (b.add) {
       const open = tarsShopRows_().filter(r => !r.got).map(r => key(r.item)), want = tarsSplit_(b.add), fresh = want.filter((x, i) => open.indexOf(key(x)) === -1 && want.findIndex(y => key(y) === key(x)) === i);
       if (!want.length) return { ok: false, error: 'I didn\'t catch what to add.' };
       const sh = tarsShopSheet_(true);
-      fresh.forEach(x => { sh.appendRow([x, false, new Date(), who]); sh.getRange(sh.getLastRow(), 2).insertCheckboxes(); });
+      if (fresh.length) {      // all in one write: one row at a time took about a second each
+        const who = userName_(settings_()), now = new Date(), at = sh.getLastRow() + 1, short = at + fresh.length - 1 - sh.getMaxRows();
+        if (short > 0) sh.insertRowsAfter(sh.getMaxRows(), short);
+        sh.getRange(at, 2, fresh.length, 1).insertCheckboxes();
+        sh.getRange(at, 1, fresh.length, 4).setValues(fresh.map(x => [x, false, now, who]));
+      }
       const n = open.length + fresh.length;
       return { ok: true, text: fresh.length ? 'Added ' + list(fresh) + '. ' + n + (n === 1 ? ' thing' : ' things') + ' on the list.' : (want.length === 1 ? 'That\'s' : 'Those are') + ' already on the list.' };
     }
