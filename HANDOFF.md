@@ -18,3 +18,10 @@ already on phones keep working.
 
 ## Deploy
 Push to main; GitHub Pages serves https://artificialfear.github.io/home-hub/ (add `?add` to set up a new phone).
+
+## TARS bridge (2026-12-16)
+- `apps-script/TarsBridge.gs`: an extra file for the Home Hub's Apps Script project that lets TARS (repo artificialfear/tars) read what's due,
+  mark things done and keep a shopping list (it makes a "Shopping" tab the first time something is added). Code.gs and Index.html are unchanged.
+- It needs its OWN deployment: Deploy → New deployment → Web app, Execute as Me, Only myself. Leave the app's existing deployment alone; its
+  link is the one in index.html. To update the bridge later, edit the TARS deployment → New version. Its link is not kept in this public repo.
+- It calls functions in Code.gs (listed at the top of the file). If Code.gs is reworked, run `node tests/bridge_test.js` and check those still exist.
