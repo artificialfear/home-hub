@@ -1,12 +1,12 @@
 /****************************************************************
  * TARS BRIDGE: lets TARS (Mat's voice assistant) read and update the Home Hub.
- * A separate file on purpose: nothing in Code.gs or Index.html changes.
+ * A separate file with its own deployment. After changing this file or Code.gs, give the TARS deployment a new version too.
  *
  * Deployed on its own link (Deploy > New deployment > Web app, Execute as: Me, Who has access: Only myself).
  * The app's own link stays on its own deployment. doPost only answers the Google account that owns this script.
  *
  * Uses from Code.gs: HUB, ss_, tz_, str_, isDate_, ymd_, todayIdx_, idxToYmd_, ymdToDate_, active_, readTable_,
- *                    settings_, recurringItem_, withLock_, log_, userName_, completeItem, revertItem.
+ *                    settings_, recurringItem_, nextDueIdx_, withLock_, log_, userName_, completeItem, revertItem.
  * Actions: ping, items, house, done, undo, shop.
  ****************************************************************/
 
@@ -118,11 +118,12 @@ function tarsDone_(b) {
   if (x.lastDone && !b.again) {
     const gap = idx(ymd) - idx(x.lastDone);
     if (gap < 0) return { ok: false, confirm: true, text: tarsName_(x) + ' is already logged later than that, ' + tarsDay_(x.lastDone) + '. Use the earlier date anyway?' };
-    if (gap === 0 || gap < x.freq / 2) return { ok: false, confirm: true, text: tarsName_(x) + ' is already logged for ' + tarsDay_(x.lastDone) + '. Log it again?' };
+    const cycle = nextDueIdx_(idx(x.lastDone), x.freq, x.dom) - idx(x.lastDone);   // real days until the next one, not just Frequency
+    if (gap === 0 || gap < cycle / 2) return { ok: false, confirm: true, text: tarsName_(x) + ' is already logged for ' + tarsDay_(x.lastDone) + '. Log it again?' };
   }
   const r = completeItem(x.module, x.id, ymd, str_(b.note).slice(0, 200));
   CacheService.getUserCache().put(TARS_UNDO_KEY, JSON.stringify({ module: x.module, id: x.id, prev: x.lastDone, row: r.petLogRow, name: tarsName_(x) }), 3600);
-  return { ok: true, text: tarsName_(x) + ', logged for ' + tarsDay_(ymd) + '.' + (x.freq ? ' Next due ' + tarsDay_(idxToYmd_(idx(ymd) + x.freq)) + '.' : '') };
+  return { ok: true, text: tarsName_(x) + ', logged for ' + tarsDay_(ymd) + '.' + (x.freq ? ' Next due ' + tarsDay_(idxToYmd_(nextDueIdx_(idx(ymd), x.freq, x.dom))) + '.' : '') };
 }
 function tarsUndo_() {
   const raw = CacheService.getUserCache().get(TARS_UNDO_KEY);

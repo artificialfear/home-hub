@@ -2,7 +2,8 @@
 
 This repo is ONLY the home-screen launcher for Graham Home Hub. The Home Hub app itself (maintenance, hurricane prep,
 pet care, subscriptions, library, budget) is a Google Apps Script web app + Google Sheets on Mat's personal Google
-account, shared with Emily. Its code is not in GitHub: edit it in the Apps Script editor.
+account, shared with Emily. Its code is backed up in the private repo
+artificialfear/home-hub-code, which also has the deploy steps and the tests that run the app and the TARS bridge together. Never put it here.
 
 ## Files
 - `index.html`: forwards straight to `APP_URL` (the Apps Script `/exec` link). `?add` = setup mode: stays on the page
@@ -25,5 +26,7 @@ Push to main; GitHub Pages serves https://artificialfear.github.io/home-hub/ (ad
 - It needs its OWN deployment: Deploy → New deployment → Web app, Execute as Me, Only myself. Leave the app's existing deployment alone; its
   link is the one in index.html. To update the bridge later, edit the TARS deployment → New version. Its link is not kept in this public repo.
 - It calls functions in Code.gs (listed at the top of the file). If Code.gs is reworked, run `node tests/bridge_test.js` and check those still exist.
-- **Live since 2026-12-16 (version 8)**, deployment named "TARS (private link, separate from the app)". The app's own deployment is still version 7.
+- **Live: version 9 on both deployments (2026-12-16).** TARS's is named "TARS (private link, separate from the app)". When Code.gs or TarsBridge.gs
+  changes, both deployments need the new version.
+- Due dates come from `nextDueIdx_` in Code.gs, so items due on a day of the month (the sheet's Day of Month column) match what the app shows.
   When updating the APP, pick its deployment (the untitled one: Execute as User accessing, Anyone with Google account), not the TARS one.
